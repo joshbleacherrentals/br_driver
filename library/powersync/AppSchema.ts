@@ -68,6 +68,8 @@ const DriversCols = {
   bucket_count_reported_at: column.text,
   created_at: column.text,
   deadhead_cents: column.integer,
+  /** Opts the driver out of auto-generated work trackers. Boolean -> 0/1. Nothing in the app reads it yet. */
+  exclude_from_auto_work_trackers: column.integer,
   insurance_expires_on: column.text,
   insurance_photo_path: column.text,
   is_active: column.integer,
@@ -159,6 +161,9 @@ const BleacherCols = {
   zone_uuid: column.text,
   bleacher_type_uuid: column.text,
   storage_location_uuid: column.text,
+  // Arrived with the regenerated database.types.ts; nothing in the app reads them yet.
+  asset_value_cents: column.integer,
+  model_number: column.text,
 } satisfies PowerSyncColsFor<"Bleachers">;
 const Bleachers = new Table(BleacherCols, { indexes: { id: ["id"] } });
 
@@ -458,6 +463,20 @@ const WorkTrackersCols = {
   // docs/specs/event-bleacher-roster.md section 4 and useEventRoster.ts.
   dropoff_event_uuid: column.text,
   pickup_event_uuid: column.text,
+  // Auto-generated work trackers and the planned/deadhead figures behind them.
+  // These arrived with the regenerated database.types.ts; nothing in the app
+  // reads them yet. `build_work_tracker_history` is Json (text); the boolean is
+  // 0/1; meters and minutes follow `distance_meters` / `drive_minutes` above.
+  auto_work_tracker_id: column.text,
+  previous_work_tracker_uuid: column.text,
+  is_work_tracker_finished: column.integer,
+  build_work_tracker_history: column.text,
+  planned_pickup_at: column.text,
+  planned_dropoff_at: column.text,
+  deadhead_in_distance_meters: column.integer,
+  deadhead_in_drive_minutes: column.integer,
+  return_home_distance_meters: column.integer,
+  return_home_drive_minutes: column.integer,
 } satisfies PowerSyncColsFor<"WorkTrackers">;
 const WorkTrackers = new Table(WorkTrackersCols, {
   // The two inspection columns are the OR-chain the photo queue walks to decide
