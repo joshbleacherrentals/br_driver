@@ -1,5 +1,6 @@
 import BottomSheetModal from "@/components/ui/BottomSheetModal";
 import { ThemeColors, radius, typeScale } from "@/constants/theme";
+import { useDriverSeesPay } from "@/hooks/db/useDriverSeesPay";
 import {
   useWorkTrackerLineItems,
   type WorkTrackerLineItem,
@@ -55,10 +56,16 @@ export function PayAmount({
   const styles = useThemedStyles(makeChipStyles);
   const [visible, setVisible] = React.useState(false);
   const lineItems = useLineItems(workTrackerId, givenLineItems);
+  const seesPay = useDriverSeesPay();
   const totalCents = lineItems.reduce(
     (sum, item) => sum + lineItemTotalCents(item),
     0,
   );
+
+  // A driver with no vendor sees no money. Rendering nothing — not just the
+  // figure — also drops the breakdown button, since the line items are the same
+  // pay in finer print. Every caller inherits this by rendering `PayAmount`.
+  if (!seesPay) return null;
 
   if (payCents === null && lineItems.length === 0) return null;
 
