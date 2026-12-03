@@ -532,11 +532,6 @@ function makeStyles(theme: ThemeColors) {
       color: theme.onAccent,
     },
     ...profileInfoRowStyles(theme),
-    infoValue: {
-      ...typeScale.footnote,
-      color: theme.textPrimary,
-      fontWeight: "600",
-    },
     documentRow: {
       flexDirection: "row",
       alignItems: "center",

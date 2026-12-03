@@ -2,7 +2,7 @@
   {
     "version": "1.12.0",
     "date": "2026-12-04",
-    "body_md": "### 💵 Pay amounts and rates\n\nPay is now shown only to drivers whose account is linked to a vendor. If yours isn't, these are hidden:\n\n- The **pay amount** on a trip card on **Trips** and **Pending**, and the **Pay Breakdown** that opens from it.\n- The pay on each trip, and the **weekly total**, in **Trip History** — plus the pay on a finished trip's details.\n- **Pay Rate**, **Tax Rate**, **Deadhead**, **Setup** and **Teardown** on your **Profile**.\n\nIf your account is linked to a vendor, nothing changes.\n\n### 🔧 Damage warning on Android\n\nOn Android phones, the damage-report warning triangle on a trip card no longer overlaps the date or the pay amount."
+    "body_md": "### 💵 Pay amounts and rates\n\nPay is now shown only to drivers whose account is linked to a vendor. If yours isn't, these are hidden:\n\n- The **pay amount** on a trip card on **Trips** and **Pending**, and the **Pay Breakdown** that opens from it.\n- The pay on each trip, and the **weekly total**, in **Trip History** — plus the pay on a finished trip's details.\n- **Pay Rate**, **Tax Rate**, **Deadhead**, **Setup** and **Teardown** on your **Profile**.\n\nIf your account is linked to a vendor, nothing changes.\n\n### 🔧 Layout fixes\n\n- On Android phones, the damage-report warning triangle on a trip card no longer overlaps the date or the pay amount.\n- A long address on your **Profile** now wraps onto a second line instead of running off the edge of the card."
   },
   {
     "version": "1.11.1",
