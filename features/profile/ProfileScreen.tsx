@@ -38,11 +38,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import DriverPayAddOnRows from "./components/DriverPayAddOnRows";
 import DriverPayRateRows from "./components/DriverPayRateRows";
 import EditDriverInfo from "./components/EditDriverInfo";
 import EditVehicleInfo from "./components/EditVehicleInfo";
 import { profileInfoRowStyles } from "./components/profileInfoRowStyles";
-import { currencySymbol } from "./utils/payRateText";
 
 import { useThemedStyles } from "@/hooks/useThemedStyles";
 export default function ProfileScreen() {
@@ -122,24 +122,6 @@ export default function ProfileScreen() {
         },
       ],
     );
-  };
-
-  const formatDeadhead = (
-    cents: number | null,
-    currency: string | null,
-    unit: string | null,
-  ) => {
-    if (cents === null) return "Not set";
-    const value = `${currencySymbol(currency)}${(cents / 100).toFixed(2)}`;
-    return unit ? `${value} per ${unit}` : value;
-  };
-
-  const formatMoneyWithCurrency = (
-    cents: number | null,
-    currency: string | null,
-  ) => {
-    if (cents === null) return "Not set";
-    return `${currencySymbol(currency)}${(cents / 100).toFixed(2)}`;
   };
 
   const formatAM = (accountManager: UserContactData | null) => {
@@ -247,42 +229,7 @@ export default function ProfileScreen() {
               </Text>
             </View>
 
-            {driver.deadhead_cents !== null && driver.deadhead_cents !== 0 && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Deadhead</Text>
-                <Text style={styles.infoViewOnlyValue}>
-                  {formatDeadhead(
-                    driver.deadhead_cents,
-                    driver.pay_currency,
-                    driver.pay_per_unit,
-                  )}
-                </Text>
-              </View>
-            )}
-
-            {driver.setup_cents !== null && driver.setup_cents !== 0 && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Setup</Text>
-                <Text style={styles.infoViewOnlyValue}>
-                  {formatMoneyWithCurrency(
-                    driver.setup_cents,
-                    driver.pay_currency,
-                  )}
-                </Text>
-              </View>
-            )}
-
-            {driver.teardown_cents !== null && driver.teardown_cents !== 0 && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Teardown</Text>
-                <Text style={styles.infoViewOnlyValue}>
-                  {formatMoneyWithCurrency(
-                    driver.teardown_cents,
-                    driver.pay_currency,
-                  )}
-                </Text>
-              </View>
-            )}
+            <DriverPayAddOnRows driver={driver} />
 
             <DriverPayRateRows driver={driver} payRanges={payRanges} />
           </Card>

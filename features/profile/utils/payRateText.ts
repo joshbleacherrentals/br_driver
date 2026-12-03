@@ -4,11 +4,28 @@ import type { DriverPayRangeData } from "@/hooks/db/useDriver";
 export const currencySymbol = (currency: string | null) =>
   currency === "CAD" ? "C$" : "$";
 
-/** A flat pay rate in cents, or "Not set". */
-export const formatPayRate = (cents: number | null, currency: string | null) =>
+/** An amount in cents with its currency symbol, or "Not set". */
+export const formatMoneyWithCurrency = (
+  cents: number | null,
+  currency: string | null,
+) =>
   cents === null
     ? "Not set"
     : `${currencySymbol(currency)}${(cents / 100).toFixed(2)}`;
+
+/** A flat pay rate in cents, or "Not set". */
+export const formatPayRate = formatMoneyWithCurrency;
+
+/** A deadhead amount with its unit: "$1.50 per mile", or "Not set". */
+export function formatDeadhead(
+  cents: number | null,
+  currency: string | null,
+  unit: string | null,
+): string {
+  if (cents === null) return "Not set";
+  const value = formatMoneyWithCurrency(cents, currency);
+  return unit ? `${value} per ${unit}` : value;
+}
 
 /** A tier's rate without trailing zeros: 1.5 → "1.5", 2 → "2". */
 const formatRateValue = (rate: number | null) =>
