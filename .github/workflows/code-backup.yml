@@ -1,6 +1,6 @@
 name: Code Backup
 
-# Every push to main uploads the whole git repository (all branches and tags) as a single
+# Every night (08:17 UTC) and every push to main uploads the whole git repository (all branches and tags) as a single
 # `git bundle` to the "DB Backups" Google Shared Drive, into that day's folder (Toronto time):
 #   2026-12-04/2026-12-04_1527_br_driver_code.bundle
 # So the code survives even if the GitHub account is taken over or deleted.
@@ -19,10 +19,12 @@ name: Code Backup
 on:
   push:
     branches: [main]
+  schedule:
+    # 08:17 UTC, an hour after bleacher_rentals' nightly backup makes the day folder.
+    - cron: "17 8 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: code-backup
@@ -35,6 +37,9 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read # check out the code
+      actions: write # re-enable this workflow (last step)
 
     steps:
       - uses: actions/checkout@v5
@@ -66,6 +71,14 @@ jobs:
         env:
           GOOGLE_BACKUP_SA_KEY: ${{ secrets.GOOGLE_BACKUP_SA_KEY }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/codeBackup/uploadToDrive.cli.ts out/*
+
+      # GitHub turns off scheduled workflows in a public repo after 60 days without a commit, and
+      # this repo can go that long between releases. Enabling the workflow again resets that
+      # timer, so every run keeps the nightly schedule alive. No empty commits needed.
+      - name: Keep the nightly schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/code-backup.yml/enable"
 
       - name: Summary
         if: always()
