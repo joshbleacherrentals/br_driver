@@ -18,10 +18,7 @@ name: Code Backup
 
 on:
   push:
-    branches:
-      - main
-      # TEMPORARY: test run from the branch before release. Remove before merging.
-      - claude/code-backup-f6173e
+    branches: [main]
   workflow_dispatch:
 
 permissions:
