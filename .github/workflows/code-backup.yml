@@ -1,7 +1,8 @@
 name: Code Backup
 
 # Every push to main uploads the whole git repository (all branches and tags) as a single
-# `git bundle` to the "DB Backups" Google Shared Drive, named <UTC stamp>_br_driver_code.bundle.
+# `git bundle` to the "DB Backups" Google Shared Drive, into that day's folder (Toronto time):
+#   2026-12-04/2026-12-04_1527_br_driver_code.bundle
 # So the code survives even if the GitHub account is taken over or deleted.
 #
 # Restore:  git clone <file>.bundle br_driver
@@ -13,7 +14,7 @@ name: Code Backup
 #   * Not encrypted, by decision (Dec 2026): a forgotten key would make every backup unreadable.
 #     The files rely on who can open the Shared Drive, so keep its members to the owners.
 #   * The service account is a Contributor on the Shared Drive: it can add backups, not delete
-#     them. Old backups are removed by hand.
+#     them. Old day folders are trashed by bleacher_rentals' nightly job; this one never deletes.
 
 on:
   push:
@@ -54,8 +55,9 @@ jobs:
             [ "$ref" = "HEAD" ] && continue
             git show-ref --verify --quiet "refs/heads/$ref" || git branch --quiet "$ref" "origin/$ref"
           done
-          STAMP=$(date -u +%Y-%m-%d_%H%M)
+          STAMP=$(TZ=America/Toronto date +%Y-%m-%d_%H%M)
           echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          echo "BACKUP_FOLDER=${STAMP%_*}" >> "$GITHUB_ENV"
           mkdir -p out
           git bundle create "out/${STAMP}_br_driver_code.bundle" --all
           git bundle verify "out/${STAMP}_br_driver_code.bundle"
@@ -69,7 +71,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Code backup ${STAMP:-}"
+            echo "### Code backup ${BACKUP_FOLDER:-}/${STAMP:-}"
             echo '```'
             ls -lh out 2>/dev/null || echo "no files"
             git bundle list-heads out/*.bundle 2>/dev/null | wc -l | xargs echo "refs:" || true

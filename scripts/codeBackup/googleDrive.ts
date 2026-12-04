@@ -70,12 +70,13 @@ export async function getAccessToken(
 }
 
 /**
- * Resumable upload (works for files of any size) into the root of a Shared Drive. The file is
- * streamed from disk, never held in memory. Throws unless Drive reports the same byte count.
+ * Resumable upload (works for files of any size) into a folder of a Shared Drive (or its root,
+ * when parentId is the drive id). The file is streamed from disk, never held in memory. Throws
+ * unless Drive reports the same byte count.
  */
 export async function uploadToSharedDrive(opts: {
   accessToken: string;
-  driveId: string;
+  parentId: string;
   filePath: string;
   name: string;
   fetchFn?: FetchFn;
@@ -93,7 +94,7 @@ export async function uploadToSharedDrive(opts: {
         "X-Upload-Content-Type": "application/octet-stream",
         "X-Upload-Content-Length": String(size),
       },
-      body: JSON.stringify({ name: opts.name, parents: [opts.driveId] }),
+      body: JSON.stringify({ name: opts.name, parents: [opts.parentId] }),
     },
   );
   if (!start.ok)
@@ -116,4 +117,82 @@ export async function uploadToSharedDrive(opts: {
     throw new Error(`Drive stored ${uploaded.size} bytes of ${opts.name}, expected ${size}.`);
   }
   return { id: uploaded.id, name: uploaded.name, size: uploadedSize };
+}
+
+// ── Day folders ──────────────────────────────────────────────────────────────────────────────
+//
+// Every backup lands in a folder named after its day (YYYY-MM-DD, America/Toronto) at the root of
+// the Shared Drive: the app, br_driver and br_powersync all write into the same day's folder, and
+// bleacher_rentals' nightly job trashes the folders older than the retention window (this repo
+// never deletes anything).
+
+const FOLDER_MIME = "application/vnd.google-apps.folder";
+const DAY_FOLDER = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+type DriveFile = { id: string; name: string };
+
+function driveQueryUrl(driveId: string, q: string): string {
+  const params = new URLSearchParams({
+    q,
+    corpora: "drive",
+    driveId,
+    includeItemsFromAllDrives: "true",
+    supportsAllDrives: "true",
+    fields: "nextPageToken,files(id,name)",
+    pageSize: "1000",
+  });
+  return `https://www.googleapis.com/drive/v3/files?${params}`;
+}
+
+async function listRootFolders(
+  accessToken: string,
+  driveId: string,
+  extraQuery: string,
+  fetchFn: FetchFn,
+): Promise<DriveFile[]> {
+  const q = `'${driveId}' in parents and mimeType = '${FOLDER_MIME}' and trashed = false${extraQuery}`;
+  const files: DriveFile[] = [];
+  let pageToken = "";
+  do {
+    const url =
+      driveQueryUrl(driveId, q) + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
+    const res = await fetchFn(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!res.ok) throw new Error(`Drive folder list failed: ${res.status} ${await res.text()}`);
+    const body = (await res.json()) as { files: DriveFile[]; nextPageToken?: string };
+    files.push(...body.files);
+    pageToken = body.nextPageToken ?? "";
+  } while (pageToken);
+  return files;
+}
+
+/** The id of the folder named `name` at the root of the Shared Drive, created when missing. */
+export async function findOrCreateDayFolder(opts: {
+  accessToken: string;
+  driveId: string;
+  name: string;
+  fetchFn?: FetchFn;
+}): Promise<string> {
+  const fetchFn = opts.fetchFn ?? fetch;
+  if (!DAY_FOLDER.test(opts.name)) throw new Error(`Not a day folder name: ${opts.name}`);
+  const existing = await listRootFolders(
+    opts.accessToken,
+    opts.driveId,
+    ` and name = '${opts.name}'`,
+    fetchFn,
+  );
+  if (existing.length > 0) return existing[0].id;
+
+  const res = await fetchFn(
+    "https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,name",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${opts.accessToken}`,
+        "Content-Type": "application/json; charset=UTF-8",
+      },
+      body: JSON.stringify({ name: opts.name, mimeType: FOLDER_MIME, parents: [opts.driveId] }),
+    },
+  );
+  if (!res.ok) throw new Error(`Drive folder create failed: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as DriveFile).id;
 }
