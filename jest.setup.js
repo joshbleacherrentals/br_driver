@@ -53,3 +53,13 @@ jest.mock("react-native-reanimated", () => {
     FadeIn: {}, FadeOut: {}, Layout: {},
   };
 });
+
+// `expo-audio` builds a class from a native module at import time, and that
+// native half does not exist under Jest, so importing it throws before any
+// assertion runs. Anything that renders the pay breakdown sheet reaches it
+// through `QuackButton`. Nothing under test plays sound; the stand-in is only
+// the surface `QuackButton` calls.
+jest.mock("expo-audio", () => ({
+  __esModule: true,
+  useAudioPlayer: () => ({ play: () => {}, seekTo: () => {} }),
+}));

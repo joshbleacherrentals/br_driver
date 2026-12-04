@@ -18,7 +18,6 @@ import { useAddress } from "@/hooks/db/useAddress";
 import { isUSAddress } from "@/utils/addressCountry";
 import { formatAddress } from "@/utils/formatAddress";
 import {
-  DriverPayRangeData,
   useDriver,
   useDriverPayRanges,
   useVehicle,
@@ -39,8 +38,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import DriverPayAddOnRows from "./components/DriverPayAddOnRows";
+import DriverPayRateRows from "./components/DriverPayRateRows";
 import EditDriverInfo from "./components/EditDriverInfo";
 import EditVehicleInfo from "./components/EditVehicleInfo";
+import { profileInfoRowStyles } from "./components/profileInfoRowStyles";
 
 import { useThemedStyles } from "@/hooks/useThemedStyles";
 export default function ProfileScreen() {
@@ -120,59 +122,6 @@ export default function ProfileScreen() {
         },
       ],
     );
-  };
-
-  const currencySymbol = (currency: string | null) => {
-    if (currency === "CAD") return "C$";
-    return "$";
-  };
-
-  const formatPayRate = (cents: number | null, currency: string | null) => {
-    if (cents === null) return "Not set";
-    return `${currencySymbol(currency)}${(cents / 100).toFixed(2)}`;
-  };
-
-  const formatDeadhead = (
-    cents: number | null,
-    currency: string | null,
-    unit: string | null,
-  ) => {
-    if (cents === null) return "Not set";
-    const value = `${currencySymbol(currency)}${(cents / 100).toFixed(2)}`;
-    return unit ? `${value} per ${unit}` : value;
-  };
-
-  const formatMoneyWithCurrency = (
-    cents: number | null,
-    currency: string | null,
-  ) => {
-    if (cents === null) return "Not set";
-    return `${currencySymbol(currency)}${(cents / 100).toFixed(2)}`;
-  };
-
-  const formatRateValue = (rate: number | null) => {
-    if (rate === null) return "0";
-    return parseFloat(rate.toFixed(2)).toString();
-  };
-
-  const formatPayRangeSpan = (
-    range: DriverPayRangeData,
-    unit: string | null,
-  ) => {
-    const span =
-      range.max_value !== null
-        ? `${range.min_value} - ${range.max_value}`
-        : `over ${range.min_value}`;
-    return [span, unit].filter(Boolean).join(" ");
-  };
-
-  const formatPayRangeRate = (
-    range: DriverPayRangeData,
-    currency: string | null,
-    unit: string | null,
-  ) => {
-    const rateText = `${currencySymbol(currency)}${formatRateValue(range.rate)}`;
-    return unit ? `${rateText} per ${unit}` : rateText;
   };
 
   const formatAM = (accountManager: UserContactData | null) => {
@@ -280,77 +229,9 @@ export default function ProfileScreen() {
               </Text>
             </View>
 
-            {driver.deadhead_cents !== null && driver.deadhead_cents !== 0 && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Deadhead</Text>
-                <Text style={styles.infoViewOnlyValue}>
-                  {formatDeadhead(
-                    driver.deadhead_cents,
-                    driver.pay_currency,
-                    driver.pay_per_unit,
-                  )}
-                </Text>
-              </View>
-            )}
+            <DriverPayAddOnRows driver={driver} />
 
-            {driver.setup_cents !== null && driver.setup_cents !== 0 && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Setup</Text>
-                <Text style={styles.infoViewOnlyValue}>
-                  {formatMoneyWithCurrency(
-                    driver.setup_cents,
-                    driver.pay_currency,
-                  )}
-                </Text>
-              </View>
-            )}
-
-            {driver.teardown_cents !== null && driver.teardown_cents !== 0 && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Teardown</Text>
-                <Text style={styles.infoViewOnlyValue}>
-                  {formatMoneyWithCurrency(
-                    driver.teardown_cents,
-                    driver.pay_currency,
-                  )}
-                </Text>
-              </View>
-            )}
-
-            {payRanges.length === 0 ? (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Pay Rate</Text>
-                <Text style={styles.infoViewOnlyValue}>
-                  {formatPayRate(driver.pay_rate_cents, driver.pay_currency)}
-                  {driver.pay_per_unit && ` per ${driver.pay_per_unit}`}
-                </Text>
-              </View>
-            ) : (
-              payRanges.map((range) => (
-                <View style={styles.infoRow} key={range.id}>
-                  <Text style={styles.infoLabel}>Pay Rate</Text>
-                  <View style={styles.payRangeValue}>
-                    <Text style={styles.payRangeRate}>
-                      {formatPayRangeRate(
-                        range,
-                        driver.pay_currency,
-                        driver.pay_per_unit,
-                      )}
-                    </Text>
-                    <Text style={styles.payRangeSpan}>
-                      {formatPayRangeSpan(range, driver.pay_per_unit)}
-                    </Text>
-                  </View>
-                </View>
-              ))
-            )}
-
-            {driver.tax_dec !== null && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Tax Rate</Text>
-                <Text style={styles.infoViewOnlyValue}>{driver.tax_dec}%</Text>
-              </View>
-            )}
+            <DriverPayRateRows driver={driver} payRanges={payRanges} />
           </Card>
         )}
 
@@ -650,43 +531,7 @@ function makeStyles(theme: ThemeColors) {
       fontWeight: "600",
       color: theme.onAccent,
     },
-    infoRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingVertical: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.separator,
-    },
-    infoLabel: {
-      ...typeScale.subhead,
-      color: theme.textSecondary,
-      fontWeight: "400",
-    },
-    infoValue: {
-      ...typeScale.footnote,
-      color: theme.textPrimary,
-      fontWeight: "600",
-    },
-    infoViewOnlyValue: {
-      ...typeScale.footnote,
-      color: theme.textSecondary,
-      fontWeight: "600",
-    },
-    payRangeValue: {
-      alignItems: "flex-end",
-      gap: 2,
-    },
-    payRangeRate: {
-      ...typeScale.subhead,
-      color: theme.textPrimary,
-      fontWeight: "600",
-    },
-    payRangeSpan: {
-      ...typeScale.footnote,
-      color: theme.textSecondary,
-      fontWeight: "400",
-    },
+    ...profileInfoRowStyles(theme),
     documentRow: {
       flexDirection: "row",
       alignItems: "center",

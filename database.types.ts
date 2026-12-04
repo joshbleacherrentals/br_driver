@@ -9,6 +9,36 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      Accountants: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          user_uuid: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          user_uuid: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          user_uuid?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "accountants_user_uuid_fkey";
+            columns: ["user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       AccountManagers: {
         Row: {
           created_at: string;
@@ -17,6 +47,7 @@ export type Database = {
           is_active: boolean;
           user_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           default_sales_office_uuid?: string | null;
@@ -56,6 +87,7 @@ export type Database = {
           is_lead: boolean;
           zone_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           account_manager_uuid: string;
           created_at?: string;
@@ -87,6 +119,71 @@ export type Database = {
           },
         ];
       };
+      AddressBackfillChanges: {
+        Row: {
+          address_uuid: string;
+          after: NonNullable<Json>;
+          before: NonNullable<Json>;
+          created_at: string;
+          created_by_user_uuid: string | null;
+          google_answer: string | null;
+          id: string;
+          reverted_at: string | null;
+          reverted_by_user_uuid: string | null;
+          run_uuid: string;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address_uuid: string;
+          after: NonNullable<Json>;
+          before: NonNullable<Json>;
+          created_at?: string;
+          created_by_user_uuid?: string | null;
+          google_answer?: string | null;
+          id?: string;
+          reverted_at?: string | null;
+          reverted_by_user_uuid?: string | null;
+          run_uuid: string;
+          source: string;
+        };
+        Update: {
+          address_uuid?: string;
+          after?: NonNullable<Json>;
+          before?: NonNullable<Json>;
+          created_at?: string;
+          created_by_user_uuid?: string | null;
+          google_answer?: string | null;
+          id?: string;
+          reverted_at?: string | null;
+          reverted_by_user_uuid?: string | null;
+          run_uuid?: string;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "AddressBackfillChanges_address_uuid_fkey";
+            columns: ["address_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Addresses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "AddressBackfillChanges_created_by_user_uuid_fkey";
+            columns: ["created_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "AddressBackfillChanges_reverted_by_user_uuid_fkey";
+            columns: ["reverted_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       Addresses: {
         Row: {
           city: string;
@@ -100,6 +197,7 @@ export type Database = {
           street: string;
           zip_postal: string | null;
         };
+        ComputedFields: never;
         Insert: {
           city: string;
           country?: string | null;
@@ -136,6 +234,7 @@ export type Database = {
           message: string | null;
           title: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           entity_description?: string | null;
@@ -168,6 +267,7 @@ export type Database = {
           soft_deadline: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           android_store_url?: string;
           environment: string;
@@ -192,6 +292,259 @@ export type Database = {
         };
         Relationships: [];
       };
+      ArEventTasks: {
+        Row: {
+          completed: boolean;
+          created_at: string;
+          deleted_at: string | null;
+          due_date: string;
+          event_uuid: string;
+          finished_at: string | null;
+          id: string;
+          note: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed?: boolean;
+          created_at?: string;
+          deleted_at?: string | null;
+          due_date: string;
+          event_uuid: string;
+          finished_at?: string | null;
+          id?: string;
+          note: string;
+        };
+        Update: {
+          completed?: boolean;
+          created_at?: string;
+          deleted_at?: string | null;
+          due_date?: string;
+          event_uuid?: string;
+          finished_at?: string | null;
+          id?: string;
+          note?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ar_event_tasks_event_fkey";
+            columns: ["event_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      AutoWorkTrackerFeedback: {
+        Row: {
+          created_at: string;
+          created_by_user_uuid: string | null;
+          id: string;
+          kind: string;
+          reason: string;
+          run_trip_uuid: string | null;
+          run_uuid: string | null;
+          work_tracker_uuid: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by_user_uuid?: string | null;
+          id?: string;
+          kind: string;
+          reason: string;
+          run_trip_uuid?: string | null;
+          run_uuid?: string | null;
+          work_tracker_uuid?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by_user_uuid?: string | null;
+          id?: string;
+          kind?: string;
+          reason?: string;
+          run_trip_uuid?: string | null;
+          run_uuid?: string | null;
+          work_tracker_uuid?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "AutoWorkTrackerFeedback_created_by_user_uuid_fkey";
+            columns: ["created_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "AutoWorkTrackerFeedback_run_trip_uuid_fkey";
+            columns: ["run_trip_uuid"];
+            isOneToOne: false;
+            referencedRelation: "AutoWorkTrackerRunTrips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "AutoWorkTrackerFeedback_run_uuid_fkey";
+            columns: ["run_uuid"];
+            isOneToOne: false;
+            referencedRelation: "AutoWorkTrackerRuns";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      AutoWorkTrackerRuns: {
+        Row: {
+          app_version: string | null;
+          auto_work_tracker_id: string;
+          commit_sha: string | null;
+          created_at: string;
+          created_by_user_uuid: string | null;
+          discarded_at: string | null;
+          discarded_by_user_uuid: string | null;
+          id: string;
+          result: Json | null;
+          settings: Json | null;
+          trips_created: number;
+          week_start: string;
+          zone_uuid: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version?: string | null;
+          auto_work_tracker_id: string;
+          commit_sha?: string | null;
+          created_at?: string;
+          created_by_user_uuid?: string | null;
+          discarded_at?: string | null;
+          discarded_by_user_uuid?: string | null;
+          id?: string;
+          result?: Json | null;
+          settings?: Json | null;
+          trips_created?: number;
+          week_start: string;
+          zone_uuid?: string | null;
+        };
+        Update: {
+          app_version?: string | null;
+          auto_work_tracker_id?: string;
+          commit_sha?: string | null;
+          created_at?: string;
+          created_by_user_uuid?: string | null;
+          discarded_at?: string | null;
+          discarded_by_user_uuid?: string | null;
+          id?: string;
+          result?: Json | null;
+          settings?: Json | null;
+          trips_created?: number;
+          week_start?: string;
+          zone_uuid?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "AutoWorkTrackerRuns_created_by_user_uuid_fkey";
+            columns: ["created_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "AutoWorkTrackerRuns_discarded_by_user_uuid_fkey";
+            columns: ["discarded_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "AutoWorkTrackerRuns_zone_uuid_fkey";
+            columns: ["zone_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Zones";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      AutoWorkTrackerRunTrips: {
+        Row: {
+          created_at: string;
+          id: string;
+          run_uuid: string;
+          snapshot: NonNullable<Json>;
+          work_tracker_uuid: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          run_uuid: string;
+          snapshot: NonNullable<Json>;
+          work_tracker_uuid: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          run_uuid?: string;
+          snapshot?: NonNullable<Json>;
+          work_tracker_uuid?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "AutoWorkTrackerRunTrips_run_uuid_fkey";
+            columns: ["run_uuid"];
+            isOneToOne: false;
+            referencedRelation: "AutoWorkTrackerRuns";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      AutoWorkTrackerSettings: {
+        Row: {
+          day_start_hour: number | null;
+          employee_priority: string | null;
+          employee_priority_minutes: number | null;
+          id: string;
+          max_day_minutes: number | null;
+          objective: string | null;
+          search_seconds: number | null;
+          setup_minutes: number | null;
+          teardown_minutes: number | null;
+          updated_at: string | null;
+          updated_by_user_uuid: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          day_start_hour?: number | null;
+          employee_priority?: string | null;
+          employee_priority_minutes?: number | null;
+          id?: string;
+          max_day_minutes?: number | null;
+          objective?: string | null;
+          search_seconds?: number | null;
+          setup_minutes?: number | null;
+          teardown_minutes?: number | null;
+          updated_at?: string | null;
+          updated_by_user_uuid?: string | null;
+        };
+        Update: {
+          day_start_hour?: number | null;
+          employee_priority?: string | null;
+          employee_priority_minutes?: number | null;
+          id?: string;
+          max_day_minutes?: number | null;
+          objective?: string | null;
+          search_seconds?: number | null;
+          setup_minutes?: number | null;
+          teardown_minutes?: number | null;
+          updated_at?: string | null;
+          updated_by_user_uuid?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "AutoWorkTrackerSettings_updated_by_user_uuid_fkey";
+            columns: ["updated_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       BleacherAnnualInspections: {
         Row: {
           bleacher_uuid: string;
@@ -203,6 +556,7 @@ export type Database = {
           next_due_on: string;
           notes: string | null;
         };
+        ComputedFields: never;
         Insert: {
           bleacher_uuid: string;
           created_at?: string;
@@ -251,6 +605,7 @@ export type Database = {
           teardown_confirmed: boolean;
           teardown_text: string | null;
         };
+        ComputedFields: never;
         Insert: {
           bleacher_uuid?: string | null;
           created_at?: string;
@@ -295,6 +650,7 @@ export type Database = {
           id: string;
           maintenance_event_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           bleacher_uuid: string;
           created_at?: string;
@@ -326,6 +682,7 @@ export type Database = {
       };
       Bleachers: {
         Row: {
+          asset_value_cents: number | null;
           bleacher_number: number;
           bleacher_rows: number;
           bleacher_seats: number;
@@ -339,6 +696,7 @@ export type Database = {
           id: string;
           linxup_device_id: string | null;
           manufacturer: string | null;
+          model_number: string | null;
           nvis_pdf_path: string | null;
           opening_direction:
             | Database["public"]["Enums"]["bleacher_opening_dir"]
@@ -357,7 +715,9 @@ export type Database = {
           winter_home_base_uuid: string | null;
           zone_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
+          asset_value_cents?: number | null;
           bleacher_number: number;
           bleacher_rows: number;
           bleacher_seats: number;
@@ -371,6 +731,7 @@ export type Database = {
           id?: string;
           linxup_device_id?: string | null;
           manufacturer?: string | null;
+          model_number?: string | null;
           nvis_pdf_path?: string | null;
           opening_direction?:
             | Database["public"]["Enums"]["bleacher_opening_dir"]
@@ -390,6 +751,7 @@ export type Database = {
           zone_uuid?: string | null;
         };
         Update: {
+          asset_value_cents?: number | null;
           bleacher_number?: number;
           bleacher_rows?: number;
           bleacher_seats?: number;
@@ -403,6 +765,7 @@ export type Database = {
           id?: string;
           linxup_device_id?: string | null;
           manufacturer?: string | null;
+          model_number?: string | null;
           nvis_pdf_path?: string | null;
           opening_direction?:
             | Database["public"]["Enums"]["bleacher_opening_dir"]
@@ -484,6 +847,7 @@ export type Database = {
           roof_type: Database["public"]["Enums"]["roof_type"];
           row_count: number;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by_user_uuid?: string | null;
@@ -522,6 +886,7 @@ export type Database = {
           season: string;
           user_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           bleacher_uuid?: string | null;
           created_at?: string;
@@ -553,17 +918,53 @@ export type Database = {
           },
         ];
       };
+      BlockedCustomerEmails: {
+        Row: {
+          created_at: string;
+          created_by_user_uuid: string;
+          email: string;
+          id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by_user_uuid?: string;
+          email: string;
+          id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by_user_uuid?: string;
+          email?: string;
+          id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "blockedcustomeremails_created_by_user_uuid_fkey";
+            columns: ["created_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       Blocks: {
         Row: {
           bleacher_uuid: string | null;
           created_at: string;
+          created_by_user_uuid: string | null;
           date: string | null;
           id: string;
           text: string | null;
         };
+        ComputedFields: never;
         Insert: {
           bleacher_uuid?: string | null;
           created_at?: string;
+          created_by_user_uuid?: string | null;
           date?: string | null;
           id?: string;
           text?: string | null;
@@ -571,6 +972,7 @@ export type Database = {
         Update: {
           bleacher_uuid?: string | null;
           created_at?: string;
+          created_by_user_uuid?: string | null;
           date?: string | null;
           id?: string;
           text?: string | null;
@@ -581,6 +983,13 @@ export type Database = {
             columns: ["bleacher_uuid"];
             isOneToOne: false;
             referencedRelation: "Bleachers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "Blocks_created_by_user_uuid_fkey";
+            columns: ["created_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
             referencedColumns: ["id"];
           },
         ];
@@ -598,6 +1007,7 @@ export type Database = {
           sort_order: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -631,6 +1041,7 @@ export type Database = {
           released_at: string;
           version: string;
         };
+        ComputedFields: never;
         Insert: {
           body_md: string;
           id?: string;
@@ -658,6 +1069,7 @@ export type Database = {
           phone: string | null;
           shipping_address_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           billing_address_uuid?: string | null;
           company_name: string;
@@ -706,6 +1118,83 @@ export type Database = {
           },
         ];
       };
+      ContactEmailMessages: {
+        Row: {
+          contact_uuid: string;
+          created_at: string;
+          email_message_uuid: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          contact_uuid: string;
+          created_at?: string;
+          email_message_uuid: string;
+          id?: string;
+        };
+        Update: {
+          contact_uuid?: string;
+          created_at?: string;
+          email_message_uuid?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contactemailmessages_contact_uuid_fkey";
+            columns: ["contact_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contactemailmessages_email_message_uuid_fkey";
+            columns: ["email_message_uuid"];
+            isOneToOne: false;
+            referencedRelation: "EmailMessages";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ContactQboCustomers: {
+        Row: {
+          contact_uuid: string;
+          created_at: string;
+          id: string;
+          qbo_connection_uuid: string;
+          qbo_customer_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          contact_uuid: string;
+          created_at?: string;
+          id?: string;
+          qbo_connection_uuid: string;
+          qbo_customer_id: string;
+        };
+        Update: {
+          contact_uuid?: string;
+          created_at?: string;
+          id?: string;
+          qbo_connection_uuid?: string;
+          qbo_customer_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ContactQboCustomers_contact_uuid_fkey";
+            columns: ["contact_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ContactQboCustomers_qbo_connection_uuid_fkey";
+            columns: ["qbo_connection_uuid"];
+            isOneToOne: false;
+            referencedRelation: "QboConnections";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       Contacts: {
         Row: {
           company_uuid: string | null;
@@ -721,6 +1210,7 @@ export type Database = {
           phone: string | null;
           preferred_language: Database["public"]["Enums"]["preferred_language"];
         };
+        ComputedFields: never;
         Insert: {
           company_uuid?: string | null;
           created_at?: string;
@@ -786,6 +1276,7 @@ export type Database = {
           status: Database["public"]["Enums"]["contract_signature_status"];
           terms_and_conditions_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           event_uuid: string;
@@ -827,6 +1318,28 @@ export type Database = {
           },
         ];
       };
+      DamageCategories: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+        };
+        Relationships: [];
+      };
       DamageReportAcknowledgements: {
         Row: {
           acknowledged_by_user_uuid: string;
@@ -838,6 +1351,7 @@ export type Database = {
           report_resolved_at: string | null;
           work_tracker_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           acknowledged_by_user_uuid?: string;
           created_at?: string;
@@ -889,6 +1403,46 @@ export type Database = {
           },
         ];
       };
+      DamageReportCategories: {
+        Row: {
+          created_at: string;
+          damage_category_uuid: string;
+          damage_report_uuid: string;
+          id: string;
+          report_resolved_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          damage_category_uuid: string;
+          damage_report_uuid: string;
+          id?: string;
+          report_resolved_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          damage_category_uuid?: string;
+          damage_report_uuid?: string;
+          id?: string;
+          report_resolved_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "damagereportcategories_category_fkey";
+            columns: ["damage_category_uuid"];
+            isOneToOne: false;
+            referencedRelation: "DamageCategories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "damagereportcategories_report_fkey";
+            columns: ["damage_report_uuid"];
+            isOneToOne: false;
+            referencedRelation: "DamageReports";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       DamageReportPhotos: {
         Row: {
           created_at: string;
@@ -898,6 +1452,7 @@ export type Database = {
           thumbnail: string | null;
           upload_status: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           damage_report_uuid: string;
@@ -944,6 +1499,7 @@ export type Database = {
           resolved_at: string | null;
           seat_damage: Database["public"]["Enums"]["damage_severity"];
         };
+        ComputedFields: never;
         Insert: {
           bleacher_uuid: string;
           created_at?: string;
@@ -1042,6 +1598,7 @@ export type Database = {
           y_axis: string;
           zone_uuids: string;
         };
+        ComputedFields: never;
         Insert: {
           account_manager_uuid?: string | null;
           created_at?: string;
@@ -1101,6 +1658,107 @@ export type Database = {
           },
         ];
       };
+      DeliveryProofs: {
+        Row: {
+          attempts: number;
+          bleacher_uuid: string | null;
+          checked_at: string;
+          distance_meters: number | null;
+          dropoff_latitude: number | null;
+          dropoff_longitude: number | null;
+          evidence_at: string | null;
+          evidence_kind: string | null;
+          evidence_latitude: number | null;
+          evidence_longitude: number | null;
+          evidence_place: string | null;
+          evidence_until: string | null;
+          final: boolean;
+          gps_last_report_at: string | null;
+          id: string;
+          imei: string | null;
+          status: string;
+          window_end: string | null;
+          work_tracker_uuid: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          bleacher_uuid?: string | null;
+          checked_at?: string;
+          distance_meters?: number | null;
+          dropoff_latitude?: number | null;
+          dropoff_longitude?: number | null;
+          evidence_at?: string | null;
+          evidence_kind?: string | null;
+          evidence_latitude?: number | null;
+          evidence_longitude?: number | null;
+          evidence_place?: string | null;
+          evidence_until?: string | null;
+          final?: boolean;
+          gps_last_report_at?: string | null;
+          id?: string;
+          imei?: string | null;
+          status: string;
+          window_end?: string | null;
+          work_tracker_uuid: string;
+        };
+        Update: {
+          attempts?: number;
+          bleacher_uuid?: string | null;
+          checked_at?: string;
+          distance_meters?: number | null;
+          dropoff_latitude?: number | null;
+          dropoff_longitude?: number | null;
+          evidence_at?: string | null;
+          evidence_kind?: string | null;
+          evidence_latitude?: number | null;
+          evidence_longitude?: number | null;
+          evidence_place?: string | null;
+          evidence_until?: string | null;
+          final?: boolean;
+          gps_last_report_at?: string | null;
+          id?: string;
+          imei?: string | null;
+          status?: string;
+          window_end?: string | null;
+          work_tracker_uuid?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "DeliveryProofs_bleacher_uuid_fkey";
+            columns: ["bleacher_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Bleachers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "DeliveryProofs_work_tracker_uuid_fkey";
+            columns: ["work_tracker_uuid"];
+            isOneToOne: true;
+            referencedRelation: "WorkTrackers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      DevAllowedEmails: {
+        Row: {
+          created_at: string;
+          email: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          id?: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          id?: string;
+        };
+        Relationships: [];
+      };
       Developers: {
         Row: {
           auto_subscribe_to_new_tickets: boolean;
@@ -1109,6 +1767,7 @@ export type Database = {
           is_active: boolean;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           auto_subscribe_to_new_tickets?: boolean;
           created_at?: string;
@@ -1146,6 +1805,7 @@ export type Database = {
           photo_path: string;
           upload_status: string;
         };
+        ComputedFields: never;
         Insert: {
           attempts?: number;
           created_at?: string;
@@ -1189,6 +1849,7 @@ export type Database = {
           min_value: number;
           rate: number;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           driver_uuid: string;
@@ -1226,6 +1887,7 @@ export type Database = {
           bucket_count_reported_at: string | null;
           created_at: string;
           deadhead_cents: number;
+          exclude_from_auto_work_trackers: boolean;
           id: string;
           insurance_expires_on: string | null;
           insurance_photo_path: string | null;
@@ -1247,6 +1909,7 @@ export type Database = {
           vehicle_uuid: string | null;
           vendor_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           account_manager_uuid?: string | null;
           address_uuid?: string | null;
@@ -1257,6 +1920,7 @@ export type Database = {
           bucket_count_reported_at?: string | null;
           created_at?: string;
           deadhead_cents?: number;
+          exclude_from_auto_work_trackers?: boolean;
           id?: string;
           insurance_expires_on?: string | null;
           insurance_photo_path?: string | null;
@@ -1288,6 +1952,7 @@ export type Database = {
           bucket_count_reported_at?: string | null;
           created_at?: string;
           deadhead_cents?: number;
+          exclude_from_auto_work_trackers?: boolean;
           id?: string;
           insurance_expires_on?: string | null;
           insurance_photo_path?: string | null;
@@ -1355,6 +2020,7 @@ export type Database = {
           value: number;
           year: number;
         };
+        ComputedFields: never;
         Insert: {
           id?: string;
           key: string;
@@ -1382,6 +2048,7 @@ export type Database = {
           trip_count: number;
           year: number;
         };
+        ComputedFields: never;
         Insert: {
           distance_meters?: number;
           drive_minutes?: number;
@@ -1426,6 +2093,7 @@ export type Database = {
           survey_uuid: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           follow_up_max_score?: number | null;
@@ -1478,6 +2146,7 @@ export type Database = {
           survey_uuid: string;
           user_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           app_platform?: string | null;
           app_version?: string | null;
@@ -1549,6 +2218,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1576,6 +2246,7 @@ export type Database = {
           id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           date_unavailable: string;
           driver_uuid?: string | null;
@@ -1605,6 +2276,7 @@ export type Database = {
           id: string;
           zone_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           driver_uuid: string;
@@ -1634,6 +2306,111 @@ export type Database = {
           },
         ];
       };
+      EmailMessageDetails: {
+        Row: {
+          body_html: string | null;
+          body_text: string | null;
+          created_at: string;
+          email_message_uuid: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body_html?: string | null;
+          body_text?: string | null;
+          created_at?: string;
+          email_message_uuid: string;
+          id?: string;
+        };
+        Update: {
+          body_html?: string | null;
+          body_text?: string | null;
+          created_at?: string;
+          email_message_uuid?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "emailmessagedetails_email_message_uuid_fkey";
+            columns: ["email_message_uuid"];
+            isOneToOne: true;
+            referencedRelation: "EmailMessages";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      EmailMessages: {
+        Row: {
+          cc_addresses: string | null;
+          created_at: string;
+          date: string | null;
+          direction: string;
+          email_message_details_uuid: string | null;
+          error_text: string | null;
+          from_address: string | null;
+          google_id: string | null;
+          google_in_reply_to: string | null;
+          google_message_id: string | null;
+          google_references: string | null;
+          google_thread_id: string | null;
+          id: string;
+          mailbox: string;
+          snippet: string | null;
+          status: Database["public"]["Enums"]["email_message_status"];
+          subject: string | null;
+          to_addresses: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cc_addresses?: string | null;
+          created_at?: string;
+          date?: string | null;
+          direction: string;
+          email_message_details_uuid?: string | null;
+          error_text?: string | null;
+          from_address?: string | null;
+          google_id?: string | null;
+          google_in_reply_to?: string | null;
+          google_message_id?: string | null;
+          google_references?: string | null;
+          google_thread_id?: string | null;
+          id?: string;
+          mailbox: string;
+          snippet?: string | null;
+          status?: Database["public"]["Enums"]["email_message_status"];
+          subject?: string | null;
+          to_addresses?: string | null;
+        };
+        Update: {
+          cc_addresses?: string | null;
+          created_at?: string;
+          date?: string | null;
+          direction?: string;
+          email_message_details_uuid?: string | null;
+          error_text?: string | null;
+          from_address?: string | null;
+          google_id?: string | null;
+          google_in_reply_to?: string | null;
+          google_message_id?: string | null;
+          google_references?: string | null;
+          google_thread_id?: string | null;
+          id?: string;
+          mailbox?: string;
+          snippet?: string | null;
+          status?: Database["public"]["Enums"]["email_message_status"];
+          subject?: string | null;
+          to_addresses?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "emailmessages_email_message_details_uuid_fkey";
+            columns: ["email_message_details_uuid"];
+            isOneToOne: false;
+            referencedRelation: "EmailMessageDetails";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       EmailTemplateAttachments: {
         Row: {
           created_at: string;
@@ -1645,6 +2422,7 @@ export type Database = {
           storage_path: string;
           template_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by_user_uuid?: string | null;
@@ -1697,6 +2475,7 @@ export type Database = {
           trigger_uuid: string;
           updated_at: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by_user_uuid?: string | null;
@@ -1757,6 +2536,7 @@ export type Database = {
           trigger: string;
           updated_at: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1790,6 +2570,7 @@ export type Database = {
           storage_path: string;
           uploaded_by_user_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           event_uuid: string;
@@ -1834,6 +2615,7 @@ export type Database = {
           next_value: string | null;
           prev_value: string | null;
         };
+        ComputedFields: never;
         Insert: {
           action_type?: string;
           changed_at?: string;
@@ -1873,31 +2655,44 @@ export type Database = {
       };
       EventEmailLog: {
         Row: {
+          attachment_names: string | null;
+          bcc_emails: string | null;
+          cc_emails: string | null;
           event_uuid: string;
           fired_at: string;
           id: string;
           reason: string | null;
           status: Database["public"]["Enums"]["email_send_status"];
+          subject: string | null;
           template_id: string | null;
           to_email: string | null;
           trigger: string;
         };
+        ComputedFields: never;
         Insert: {
+          attachment_names?: string | null;
+          bcc_emails?: string | null;
+          cc_emails?: string | null;
           event_uuid: string;
           fired_at?: string;
           id?: string;
           reason?: string | null;
           status: Database["public"]["Enums"]["email_send_status"];
+          subject?: string | null;
           template_id?: string | null;
           to_email?: string | null;
           trigger: string;
         };
         Update: {
+          attachment_names?: string | null;
+          bcc_emails?: string | null;
+          cc_emails?: string | null;
           event_uuid?: string;
           fired_at?: string;
           id?: string;
           reason?: string | null;
           status?: Database["public"]["Enums"]["email_send_status"];
+          subject?: string | null;
           template_id?: string | null;
           to_email?: string | null;
           trigger?: string;
@@ -1931,6 +2726,7 @@ export type Database = {
           storage_path: string;
           uploaded_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           event_uuid: string;
@@ -1974,10 +2770,12 @@ export type Database = {
           event_uuid: string | null;
           header: string;
           id: string;
+          is_price_overridden: boolean;
           is_template: boolean;
           quantity: number | null;
           value_cents: number;
         };
+        ComputedFields: never;
         Insert: {
           bleacher_type_uuid?: string | null;
           created_at?: string;
@@ -1988,6 +2786,7 @@ export type Database = {
           event_uuid?: string | null;
           header: string;
           id?: string;
+          is_price_overridden?: boolean;
           is_template?: boolean;
           quantity?: number | null;
           value_cents: number;
@@ -2002,6 +2801,7 @@ export type Database = {
           event_uuid?: string | null;
           header?: string;
           id?: string;
+          is_price_overridden?: boolean;
           is_template?: boolean;
           quantity?: number | null;
           value_cents?: number;
@@ -2037,6 +2837,7 @@ export type Database = {
           mentioned_user_uuid: string;
           message_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -2073,6 +2874,7 @@ export type Database = {
           read_at: string;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           id?: string;
           message_id: string;
@@ -2113,6 +2915,7 @@ export type Database = {
           reply_to_message_id: string | null;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           body: string;
           created_at?: string;
@@ -2178,11 +2981,14 @@ export type Database = {
           fifteen_row: number | null;
           finance_contact_uuid: string | null;
           goodshuffle_url: string | null;
+          hide_lead_alert: boolean;
           hsl_hue: number | null;
           id: string;
           internal_notes: string | null;
           invoice_number: number | null;
           is_qbo: boolean;
+          is_tax_overridden: boolean;
+          lead_submission: Json | null;
           lenient: boolean;
           lost_reason: Database["public"]["Enums"]["event_lost_reason"] | null;
           lost_reason_note: string | null;
@@ -2190,6 +2996,12 @@ export type Database = {
           notes: string | null;
           pickup_instructions: string | null;
           po_number: string | null;
+          qbo_invoice_check_failed_at: string | null;
+          qbo_invoice_checked_at: string | null;
+          qbo_invoice_id: string | null;
+          qbo_invoice_mismatch: boolean;
+          qbo_invoice_mismatch_reasons: string | null;
+          quote_sent_at: string | null;
           quote_valid_till: string | null;
           sales_office_uuid: string | null;
           setup_start: string | null;
@@ -2202,6 +3014,7 @@ export type Database = {
           total_seats: number | null;
           venue_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           address_uuid?: string | null;
           booked_at?: string | null;
@@ -2222,11 +3035,14 @@ export type Database = {
           fifteen_row?: number | null;
           finance_contact_uuid?: string | null;
           goodshuffle_url?: string | null;
+          hide_lead_alert?: boolean;
           hsl_hue?: number | null;
           id?: string;
           internal_notes?: string | null;
           invoice_number?: number | null;
           is_qbo?: boolean;
+          is_tax_overridden?: boolean;
+          lead_submission?: Json | null;
           lenient: boolean;
           lost_reason?: Database["public"]["Enums"]["event_lost_reason"] | null;
           lost_reason_note?: string | null;
@@ -2234,6 +3050,12 @@ export type Database = {
           notes?: string | null;
           pickup_instructions?: string | null;
           po_number?: string | null;
+          qbo_invoice_check_failed_at?: string | null;
+          qbo_invoice_checked_at?: string | null;
+          qbo_invoice_id?: string | null;
+          qbo_invoice_mismatch?: boolean;
+          qbo_invoice_mismatch_reasons?: string | null;
+          quote_sent_at?: string | null;
           quote_valid_till?: string | null;
           sales_office_uuid?: string | null;
           setup_start?: string | null;
@@ -2266,11 +3088,14 @@ export type Database = {
           fifteen_row?: number | null;
           finance_contact_uuid?: string | null;
           goodshuffle_url?: string | null;
+          hide_lead_alert?: boolean;
           hsl_hue?: number | null;
           id?: string;
           internal_notes?: string | null;
           invoice_number?: number | null;
           is_qbo?: boolean;
+          is_tax_overridden?: boolean;
+          lead_submission?: Json | null;
           lenient?: boolean;
           lost_reason?: Database["public"]["Enums"]["event_lost_reason"] | null;
           lost_reason_note?: string | null;
@@ -2278,6 +3103,12 @@ export type Database = {
           notes?: string | null;
           pickup_instructions?: string | null;
           po_number?: string | null;
+          qbo_invoice_check_failed_at?: string | null;
+          qbo_invoice_checked_at?: string | null;
+          qbo_invoice_id?: string | null;
+          qbo_invoice_mismatch?: boolean;
+          qbo_invoice_mismatch_reasons?: string | null;
+          quote_sent_at?: string | null;
           quote_valid_till?: string | null;
           sales_office_uuid?: string | null;
           setup_start?: string | null;
@@ -2357,6 +3188,7 @@ export type Database = {
           unread: boolean;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           event_uuid: string;
@@ -2388,6 +3220,46 @@ export type Database = {
           },
         ];
       };
+      EventTypeQboServices: {
+        Row: {
+          created_at: string;
+          event_type_uuid: string;
+          id: string;
+          qbo_connection_uuid: string;
+          qbo_service_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_type_uuid: string;
+          id?: string;
+          qbo_connection_uuid: string;
+          qbo_service_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event_type_uuid?: string;
+          id?: string;
+          qbo_connection_uuid?: string;
+          qbo_service_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "EventTypeQboServices_event_type_uuid_fkey";
+            columns: ["event_type_uuid"];
+            isOneToOne: false;
+            referencedRelation: "EventTypes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "EventTypeQboServices_qbo_connection_uuid_fkey";
+            columns: ["qbo_connection_uuid"];
+            isOneToOne: false;
+            referencedRelation: "QboConnections";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       EventTypes: {
         Row: {
           created_at: string;
@@ -2396,6 +3268,7 @@ export type Database = {
           id: string;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by_user_uuid?: string | null;
@@ -2428,6 +3301,7 @@ export type Database = {
           updated_at: string;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           event_uuid: string;
           id?: string;
@@ -2459,12 +3333,44 @@ export type Database = {
           },
         ];
       };
+      GmailMailboxSync: {
+        Row: {
+          created_at: string;
+          history_id: string | null;
+          id: string;
+          last_error: string | null;
+          last_synced_at: string | null;
+          mailbox: string;
+          watch_expires_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          history_id?: string | null;
+          id?: string;
+          last_error?: string | null;
+          last_synced_at?: string | null;
+          mailbox: string;
+          watch_expires_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          history_id?: string | null;
+          id?: string;
+          last_error?: string | null;
+          last_synced_at?: string | null;
+          mailbox?: string;
+          watch_expires_at?: string | null;
+        };
+        Relationships: [];
+      };
       HomeBases: {
         Row: {
           created_at: string;
           home_base_name: string;
           id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           home_base_name: string;
@@ -2491,6 +3397,7 @@ export type Database = {
           storage_path: string;
           upload_status: string;
         };
+        ComputedFields: never;
         Insert: {
           attempts?: number;
           caption?: string | null;
@@ -2543,6 +3450,7 @@ export type Database = {
           required: boolean;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           id?: string;
           is_active?: boolean;
@@ -2568,6 +3476,7 @@ export type Database = {
           is_active: boolean;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -2590,42 +3499,86 @@ export type Database = {
           },
         ];
       };
+      MaintenanceBudgets: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: Database["public"]["Enums"]["currency"];
+          id: string;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency: Database["public"]["Enums"]["currency"];
+          id?: string;
+          year: number;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: Database["public"]["Enums"]["currency"];
+          id?: string;
+          year?: number;
+        };
+        Relationships: [];
+      };
       MaintenanceEvents: {
         Row: {
           address_uuid: string | null;
+          completed_at: string | null;
           cost_cents: number | null;
           created_at: string;
           created_by_user_uuid: string | null;
+          currency: Database["public"]["Enums"]["currency"];
           deleted: boolean;
           event_end: string;
           event_name: string;
           event_start: string;
           id: string;
+          invoice_number: string | null;
           notes: string | null;
+          status: Database["public"]["Enums"]["repair_status"];
+          vendor_uuid: string | null;
+          zone_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           address_uuid?: string | null;
+          completed_at?: string | null;
           cost_cents?: number | null;
           created_at?: string;
           created_by_user_uuid?: string | null;
+          currency?: Database["public"]["Enums"]["currency"];
           deleted?: boolean;
           event_end: string;
           event_name?: string;
           event_start: string;
           id?: string;
+          invoice_number?: string | null;
           notes?: string | null;
+          status?: Database["public"]["Enums"]["repair_status"];
+          vendor_uuid?: string | null;
+          zone_uuid?: string | null;
         };
         Update: {
           address_uuid?: string | null;
+          completed_at?: string | null;
           cost_cents?: number | null;
           created_at?: string;
           created_by_user_uuid?: string | null;
+          currency?: Database["public"]["Enums"]["currency"];
           deleted?: boolean;
           event_end?: string;
           event_name?: string;
           event_start?: string;
           id?: string;
+          invoice_number?: string | null;
           notes?: string | null;
+          status?: Database["public"]["Enums"]["repair_status"];
+          vendor_uuid?: string | null;
+          zone_uuid?: string | null;
         };
         Relationships: [
           {
@@ -2642,6 +3595,88 @@ export type Database = {
             referencedRelation: "Users";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "maintenanceevents_vendor_uuid_fkey";
+            columns: ["vendor_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Vendors";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenanceevents_zone_uuid_fkey";
+            columns: ["zone_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Zones";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      MaintenanceLineItems: {
+        Row: {
+          bleacher_uuid: string;
+          created_at: string;
+          damage_category_uuid: string | null;
+          deleted: boolean;
+          description: string | null;
+          freight_cents: number;
+          id: string;
+          labor_cents: number;
+          maintenance_event_uuid: string;
+          parts_cents: number;
+          severity: Database["public"]["Enums"]["maintenance_severity"];
+          tax_cents: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          bleacher_uuid: string;
+          created_at?: string;
+          damage_category_uuid?: string | null;
+          deleted?: boolean;
+          description?: string | null;
+          freight_cents?: number;
+          id?: string;
+          labor_cents?: number;
+          maintenance_event_uuid: string;
+          parts_cents?: number;
+          severity: Database["public"]["Enums"]["maintenance_severity"];
+          tax_cents?: number;
+        };
+        Update: {
+          bleacher_uuid?: string;
+          created_at?: string;
+          damage_category_uuid?: string | null;
+          deleted?: boolean;
+          description?: string | null;
+          freight_cents?: number;
+          id?: string;
+          labor_cents?: number;
+          maintenance_event_uuid?: string;
+          parts_cents?: number;
+          severity?: Database["public"]["Enums"]["maintenance_severity"];
+          tax_cents?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "maintenancelineitems_bleacher_uuid_fkey";
+            columns: ["bleacher_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Bleachers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenancelineitems_damage_category_uuid_fkey";
+            columns: ["damage_category_uuid"];
+            isOneToOne: false;
+            referencedRelation: "DamageCategories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenancelineitems_maintenance_event_uuid_fkey";
+            columns: ["maintenance_event_uuid"];
+            isOneToOne: false;
+            referencedRelation: "MaintenanceEvents";
+            referencedColumns: ["id"];
+          },
         ];
       };
       MaintenancePhotos: {
@@ -2651,6 +3686,7 @@ export type Database = {
           maintenance_event_uuid: string;
           photo_path: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -2673,6 +3709,54 @@ export type Database = {
           },
         ];
       };
+      McpQueryLog: {
+        Row: {
+          clerk_user_id: string;
+          created_at: string;
+          duration_ms: number | null;
+          error: string | null;
+          id: string;
+          row_count: number | null;
+          sql: string | null;
+          tool: string;
+          truncated: boolean;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          clerk_user_id: string;
+          created_at?: string;
+          duration_ms?: number | null;
+          error?: string | null;
+          id?: string;
+          row_count?: number | null;
+          sql?: string | null;
+          tool: string;
+          truncated?: boolean;
+          user_id?: string | null;
+        };
+        Update: {
+          clerk_user_id?: string;
+          created_at?: string;
+          duration_ms?: number | null;
+          error?: string | null;
+          id?: string;
+          row_count?: number | null;
+          sql?: string | null;
+          tool?: string;
+          truncated?: boolean;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "McpQueryLog_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       Notifications: {
         Row: {
           body: string;
@@ -2681,6 +3765,7 @@ export type Database = {
           title: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           body: string;
           created_at?: string;
@@ -2710,6 +3795,9 @@ export type Database = {
           amount_cents: number;
           created_at: string;
           currency: string;
+          delete_reason: string | null;
+          deleted_at: string | null;
+          deleted_by_user_uuid: string | null;
           entry_source: string;
           event_uuid: string;
           id: string;
@@ -2728,10 +3816,14 @@ export type Database = {
           stripe_payment_intent_id: string | null;
           stripe_receipt_url: string | null;
         };
+        ComputedFields: never;
         Insert: {
           amount_cents: number;
           created_at?: string;
           currency?: string;
+          delete_reason?: string | null;
+          deleted_at?: string | null;
+          deleted_by_user_uuid?: string | null;
           entry_source?: string;
           event_uuid: string;
           id?: string;
@@ -2754,6 +3846,9 @@ export type Database = {
           amount_cents?: number;
           created_at?: string;
           currency?: string;
+          delete_reason?: string | null;
+          deleted_at?: string | null;
+          deleted_by_user_uuid?: string | null;
           entry_source?: string;
           event_uuid?: string;
           id?: string;
@@ -2773,6 +3868,13 @@ export type Database = {
           stripe_receipt_url?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "PaymentHistory_deleted_by_user_uuid_fkey";
+            columns: ["deleted_by_user_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Users";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "PaymentHistory_event_uuid_fkey";
             columns: ["event_uuid"];
@@ -2808,16 +3910,19 @@ export type Database = {
           amount_cents: number | null;
           created_at: string;
           currency: Database["public"]["Enums"]["currency"];
-          due_date: string;
+          due_date: string | null;
+          due_on_signing: boolean;
           event_uuid: string;
           id: string;
           percentage_bps: number;
         };
+        ComputedFields: never;
         Insert: {
           amount_cents?: number | null;
           created_at?: string;
           currency: Database["public"]["Enums"]["currency"];
-          due_date: string;
+          due_date?: string | null;
+          due_on_signing?: boolean;
           event_uuid: string;
           id?: string;
           percentage_bps: number;
@@ -2826,7 +3931,8 @@ export type Database = {
           amount_cents?: number | null;
           created_at?: string;
           currency?: Database["public"]["Enums"]["currency"];
-          due_date?: string;
+          due_date?: string | null;
+          due_on_signing?: boolean;
           event_uuid?: string;
           id?: string;
           percentage_bps?: number;
@@ -2841,6 +3947,70 @@ export type Database = {
           },
         ];
       };
+      PerfEvents: {
+        Row: {
+          app_version: string;
+          attrs: Json | null;
+          browser: string | null;
+          device_class: string | null;
+          duration_ms: number | null;
+          env: string;
+          error_kind: string | null;
+          event_at: string;
+          id: string;
+          name: string;
+          network_type: string | null;
+          os: string | null;
+          outcome: string;
+          received_at: string;
+          roles: string[] | null;
+          rtt_ms: number | null;
+          session_id: string;
+          tab_role: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version: string;
+          attrs?: Json | null;
+          browser?: string | null;
+          device_class?: string | null;
+          duration_ms?: number | null;
+          env: string;
+          error_kind?: string | null;
+          event_at: string;
+          id?: string;
+          name: string;
+          network_type?: string | null;
+          os?: string | null;
+          outcome: string;
+          received_at?: string;
+          roles?: string[] | null;
+          rtt_ms?: number | null;
+          session_id: string;
+          tab_role: string;
+        };
+        Update: {
+          app_version?: string;
+          attrs?: Json | null;
+          browser?: string | null;
+          device_class?: string | null;
+          duration_ms?: number | null;
+          env?: string;
+          error_kind?: string | null;
+          event_at?: string;
+          id?: string;
+          name?: string;
+          network_type?: string | null;
+          os?: string | null;
+          outcome?: string;
+          received_at?: string;
+          roles?: string[] | null;
+          rtt_ms?: number | null;
+          session_id?: string;
+          tab_role?: string;
+        };
+        Relationships: [];
+      };
       PriceDurations: {
         Row: {
           created_at: string;
@@ -2851,6 +4021,7 @@ export type Database = {
           min_days: number;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by_user_uuid?: string | null;
@@ -2891,6 +4062,7 @@ export type Database = {
           price_cents: number;
           price_duration_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           bleacher_type_uuid: string;
           created_at?: string;
@@ -2944,20 +4116,56 @@ export type Database = {
           },
         ];
       };
+      ProvinceQboTaxCodes: {
+        Row: {
+          created_at: string;
+          id: string;
+          province: string;
+          qbo_connection_uuid: string;
+          qbo_tax_code_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          province: string;
+          qbo_connection_uuid: string;
+          qbo_tax_code_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          province?: string;
+          qbo_connection_uuid?: string;
+          qbo_tax_code_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ProvinceQboTaxCodes_qbo_connection_uuid_fkey";
+            columns: ["qbo_connection_uuid"];
+            isOneToOne: false;
+            referencedRelation: "QboConnections";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       QboConnections: {
         Row: {
           currency: string | null;
           display_name: string;
           encrypted_token_value: string;
           id: string;
+          qbo_no_tax_code_id: string | null;
           qbo_tax_code_id: string | null;
           realm_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           currency?: string | null;
           display_name: string;
           encrypted_token_value: string;
           id?: string;
+          qbo_no_tax_code_id?: string | null;
           qbo_tax_code_id?: string | null;
           realm_id?: string | null;
         };
@@ -2966,6 +4174,7 @@ export type Database = {
           display_name?: string;
           encrypted_token_value?: string;
           id?: string;
+          qbo_no_tax_code_id?: string | null;
           qbo_tax_code_id?: string | null;
           realm_id?: string | null;
         };
@@ -2984,6 +4193,7 @@ export type Database = {
           storage_path: string;
           uploaded_by_user_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           file_name: string;
@@ -3030,6 +4240,7 @@ export type Database = {
           status: Database["public"]["Enums"]["roadmap_feature_status"];
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           completed_at?: string | null;
           created_at?: string;
@@ -3069,6 +4280,7 @@ export type Database = {
           id: string;
           sprint_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           feature_id: string;
@@ -3105,6 +4317,7 @@ export type Database = {
           quarter: number;
           year: number;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -3128,6 +4341,7 @@ export type Database = {
           sprint_number: number;
           start_date: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           end_date: string;
@@ -3161,6 +4375,7 @@ export type Database = {
           read_at: string;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           id?: string;
           message_id: string;
@@ -3199,6 +4414,7 @@ export type Database = {
           task_id: string;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           body: string;
           created_at?: string;
@@ -3248,6 +4464,7 @@ export type Database = {
           status: Database["public"]["Enums"]["roadmap_task_status"];
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           completed_at?: string | null;
           created_at?: string;
@@ -3316,6 +4533,7 @@ export type Database = {
           task_id: string;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -3353,6 +4571,7 @@ export type Database = {
           updated_at: string;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           id?: string;
           is_typing?: boolean;
@@ -3384,12 +4603,50 @@ export type Database = {
           },
         ];
       };
+      RouteCache: {
+        Row: {
+          distance_meters: number | null;
+          duration_seconds: number | null;
+          fetched_at: string;
+          found: boolean;
+          from_lat: number;
+          from_lng: number;
+          pair_key: string;
+          to_lat: number;
+          to_lng: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          distance_meters?: number | null;
+          duration_seconds?: number | null;
+          fetched_at?: string;
+          found: boolean;
+          from_lat: number;
+          from_lng: number;
+          pair_key: string;
+          to_lat: number;
+          to_lng: number;
+        };
+        Update: {
+          distance_meters?: number | null;
+          duration_seconds?: number | null;
+          fetched_at?: string;
+          found?: boolean;
+          from_lat?: number;
+          from_lng?: number;
+          pair_key?: string;
+          to_lat?: number;
+          to_lng?: number;
+        };
+        Relationships: [];
+      };
       SalesOffices: {
         Row: {
           address_uuid: string | null;
           created_at: string;
           created_by_user_uuid: string | null;
           deleted: boolean;
+          hst_number: string | null;
           id: string;
           name: string;
           payment_info: string | null;
@@ -3397,11 +4654,13 @@ export type Database = {
           quickbook_uuid: string;
           stripe_connection_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           address_uuid?: string | null;
           created_at?: string;
           created_by_user_uuid?: string | null;
           deleted?: boolean;
+          hst_number?: string | null;
           id?: string;
           name: string;
           payment_info?: string | null;
@@ -3414,6 +4673,7 @@ export type Database = {
           created_at?: string;
           created_by_user_uuid?: string | null;
           deleted?: boolean;
+          hst_number?: string | null;
           id?: string;
           name?: string;
           payment_info?: string | null;
@@ -3474,6 +4734,7 @@ export type Database = {
           value_of_sales_quarterly_cents: number;
           value_of_sales_weekly_cents: number;
         };
+        ComputedFields: never;
         Insert: {
           account_manager_uuid: string;
           created_at?: string;
@@ -3537,6 +4798,7 @@ export type Database = {
           name: string;
           notes: string | null;
         };
+        ComputedFields: never;
         Insert: {
           address_uuid?: string | null;
           contact_phone_number?: string | null;
@@ -3579,6 +4841,7 @@ export type Database = {
           stripe_account_id: string | null;
           stripe_business_name: string | null;
         };
+        ComputedFields: never;
         Insert: {
           charges_enabled?: boolean;
           created_at?: string;
@@ -3617,6 +4880,7 @@ export type Database = {
           reviewed_by_user_uuid: string | null;
           status: Database["public"]["Enums"]["bleacher_subrental_status"];
         };
+        ComputedFields: never;
         Insert: {
           bleacher_uuid?: string | null;
           created_at?: string;
@@ -3670,6 +4934,7 @@ export type Database = {
           status: Database["public"]["Enums"]["task_status"] | null;
           type: Database["public"]["Enums"]["task_type"] | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by_user_uuid?: string | null;
@@ -3708,6 +4973,7 @@ export type Database = {
           is_default: boolean;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by_user_uuid?: string | null;
@@ -3745,6 +5011,7 @@ export type Database = {
           id: string;
           user_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           alert_uuid: string;
           created_at?: string;
@@ -3785,6 +5052,7 @@ export type Database = {
           id: string;
           user_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           home_base_uuid?: string | null;
@@ -3820,6 +5088,7 @@ export type Database = {
           id: string;
           role: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -3850,6 +5119,7 @@ export type Database = {
           role: number | null;
           status_uuid: string | null;
         };
+        ComputedFields: never;
         Insert: {
           avatar_image_url?: string | null;
           changelog_last_read_at?: string | null;
@@ -3900,6 +5170,7 @@ export type Database = {
           id: string;
           status: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -3921,6 +5192,7 @@ export type Database = {
           vin_number: string | null;
           year: number;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -3941,39 +5213,80 @@ export type Database = {
       };
       Vendors: {
         Row: {
+          address_uuid: string | null;
+          contact_email: string | null;
+          contact_name: string | null;
           created_at: string;
           display_name: string;
+          does_aluminum_welding: boolean;
+          does_mobile_repair: boolean;
+          does_trailer_repair: boolean;
           ein: string | null;
           hst: string | null;
           id: string;
           is_active: boolean;
+          is_parts_supplier: boolean;
           logo_url: string | null;
+          notes: string | null;
+          phone: string | null;
           qbo_connection_uuid: string | null;
           qbo_vendor_id: string | null;
+          status: Database["public"]["Enums"]["vendor_status"] | null;
+          type: Database["public"]["Enums"]["vendor_type"];
         };
+        ComputedFields: never;
         Insert: {
+          address_uuid?: string | null;
+          contact_email?: string | null;
+          contact_name?: string | null;
           created_at?: string;
           display_name: string;
+          does_aluminum_welding?: boolean;
+          does_mobile_repair?: boolean;
+          does_trailer_repair?: boolean;
           ein?: string | null;
           hst?: string | null;
           id?: string;
           is_active?: boolean;
+          is_parts_supplier?: boolean;
           logo_url?: string | null;
+          notes?: string | null;
+          phone?: string | null;
           qbo_connection_uuid?: string | null;
           qbo_vendor_id?: string | null;
+          status?: Database["public"]["Enums"]["vendor_status"] | null;
+          type?: Database["public"]["Enums"]["vendor_type"];
         };
         Update: {
+          address_uuid?: string | null;
+          contact_email?: string | null;
+          contact_name?: string | null;
           created_at?: string;
           display_name?: string;
+          does_aluminum_welding?: boolean;
+          does_mobile_repair?: boolean;
+          does_trailer_repair?: boolean;
           ein?: string | null;
           hst?: string | null;
           id?: string;
           is_active?: boolean;
+          is_parts_supplier?: boolean;
           logo_url?: string | null;
+          notes?: string | null;
+          phone?: string | null;
           qbo_connection_uuid?: string | null;
           qbo_vendor_id?: string | null;
+          status?: Database["public"]["Enums"]["vendor_status"] | null;
+          type?: Database["public"]["Enums"]["vendor_type"];
         };
         Relationships: [
+          {
+            foreignKeyName: "vendors_address_uuid_fkey";
+            columns: ["address_uuid"];
+            isOneToOne: false;
+            referencedRelation: "Addresses";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "vendors_qbo_connection_uuid_fkey";
             columns: ["qbo_connection_uuid"];
@@ -3992,6 +5305,7 @@ export type Database = {
           id: string;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           address_uuid: string;
           created_at?: string;
@@ -4030,15 +5344,18 @@ export type Database = {
           created_at: string;
           driver_uuid: string;
           id: string;
+          is_paid: boolean;
           qbo_bill_id: string | null;
           status: Database["public"]["Enums"]["worktracker_group_status"];
           week_end: string;
           week_start: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           driver_uuid: string;
           id?: string;
+          is_paid?: boolean;
           qbo_bill_id?: string | null;
           status?: Database["public"]["Enums"]["worktracker_group_status"];
           week_end: string;
@@ -4048,6 +5365,7 @@ export type Database = {
           created_at?: string;
           driver_uuid?: string;
           id?: string;
+          is_paid?: boolean;
           qbo_bill_id?: string | null;
           status?: Database["public"]["Enums"]["worktracker_group_status"];
           week_end?: string;
@@ -4073,6 +5391,7 @@ export type Database = {
           issues_found: boolean;
           walk_around_complete: boolean;
         };
+        ComputedFields: never;
         Insert: {
           answers_json?: string | null;
           bleacher_uuid?: string | null;
@@ -4113,6 +5432,7 @@ export type Database = {
           unit_amt_cents: number;
           work_tracker_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -4150,6 +5470,7 @@ export type Database = {
           abandoned_at: string | null;
           accepted_at: string | null;
           actual_bleacher_uuid: string | null;
+          auto_work_tracker_id: string | null;
           bleacher_change_reason: string | null;
           bleacher_uuid: string | null;
           bol_number: string | null;
@@ -4157,6 +5478,8 @@ export type Database = {
           created_at: string;
           created_by_user_uuid: string | null;
           date: string | null;
+          deadhead_in_distance_meters: number | null;
+          deadhead_in_drive_minutes: number | null;
           declined_at: string | null;
           distance_meters: number | null;
           drive_minutes: number | null;
@@ -4184,10 +5507,15 @@ export type Database = {
           pickup_time_end: string | null;
           pickup_time_mode: Database["public"]["Enums"]["work_tracker_time_mode"];
           pickup_time_start: string | null;
+          planned_dropoff_at: string | null;
+          planned_pickup_at: string | null;
           post_inspection_uuid: string | null;
           pre_inspection_uuid: string | null;
+          previous_work_tracker_uuid: string | null;
           project_number: string | null;
           released_at: string | null;
+          return_home_distance_meters: number | null;
+          return_home_drive_minutes: number | null;
           setup_required: boolean;
           started_at: string | null;
           status: Database["public"]["Enums"]["worktracker_status"];
@@ -4197,11 +5525,17 @@ export type Database = {
           user_uuid: string | null;
           work_tracker_type_uuid: string | null;
           worktracker_group_uuid: string | null;
+          build_work_tracker_history: Json | null;
+          is_work_tracker_finished: boolean | null;
         };
+        ComputedFields:
+          | "build_work_tracker_history"
+          | "is_work_tracker_finished";
         Insert: {
           abandoned_at?: string | null;
           accepted_at?: string | null;
           actual_bleacher_uuid?: string | null;
+          auto_work_tracker_id?: string | null;
           bleacher_change_reason?: string | null;
           bleacher_uuid?: string | null;
           bol_number?: string | null;
@@ -4209,6 +5543,8 @@ export type Database = {
           created_at?: string;
           created_by_user_uuid?: string | null;
           date?: string | null;
+          deadhead_in_distance_meters?: number | null;
+          deadhead_in_drive_minutes?: number | null;
           declined_at?: string | null;
           distance_meters?: number | null;
           drive_minutes?: number | null;
@@ -4236,10 +5572,15 @@ export type Database = {
           pickup_time_end?: string | null;
           pickup_time_mode?: Database["public"]["Enums"]["work_tracker_time_mode"];
           pickup_time_start?: string | null;
+          planned_dropoff_at?: string | null;
+          planned_pickup_at?: string | null;
           post_inspection_uuid?: string | null;
           pre_inspection_uuid?: string | null;
+          previous_work_tracker_uuid?: string | null;
           project_number?: string | null;
           released_at?: string | null;
+          return_home_distance_meters?: number | null;
+          return_home_drive_minutes?: number | null;
           setup_required?: boolean;
           started_at?: string | null;
           status?: Database["public"]["Enums"]["worktracker_status"];
@@ -4254,6 +5595,7 @@ export type Database = {
           abandoned_at?: string | null;
           accepted_at?: string | null;
           actual_bleacher_uuid?: string | null;
+          auto_work_tracker_id?: string | null;
           bleacher_change_reason?: string | null;
           bleacher_uuid?: string | null;
           bol_number?: string | null;
@@ -4261,6 +5603,8 @@ export type Database = {
           created_at?: string;
           created_by_user_uuid?: string | null;
           date?: string | null;
+          deadhead_in_distance_meters?: number | null;
+          deadhead_in_drive_minutes?: number | null;
           declined_at?: string | null;
           distance_meters?: number | null;
           drive_minutes?: number | null;
@@ -4288,10 +5632,15 @@ export type Database = {
           pickup_time_end?: string | null;
           pickup_time_mode?: Database["public"]["Enums"]["work_tracker_time_mode"];
           pickup_time_start?: string | null;
+          planned_dropoff_at?: string | null;
+          planned_pickup_at?: string | null;
           post_inspection_uuid?: string | null;
           pre_inspection_uuid?: string | null;
+          previous_work_tracker_uuid?: string | null;
           project_number?: string | null;
           released_at?: string | null;
+          return_home_distance_meters?: number | null;
+          return_home_drive_minutes?: number | null;
           setup_required?: boolean;
           started_at?: string | null;
           status?: Database["public"]["Enums"]["worktracker_status"];
@@ -4388,6 +5737,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "WorkTrackers_previous_work_tracker_uuid_fkey";
+            columns: ["previous_work_tracker_uuid"];
+            isOneToOne: false;
+            referencedRelation: "WorkTrackers";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "WorkTrackers_user_uuid_fkey";
             columns: ["user_uuid"];
             isOneToOne: false;
@@ -4418,6 +5774,7 @@ export type Database = {
           qbo_connection_uuid: string;
           work_tracker_type_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -4458,6 +5815,7 @@ export type Database = {
           is_deleted: boolean;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           code?: Database["public"]["Enums"]["work_tracker_type_code"] | null;
           created_at?: string;
@@ -4484,6 +5842,7 @@ export type Database = {
           qbo_connection_uuid: string;
           zone_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -4523,6 +5882,7 @@ export type Database = {
           id: string;
           photo_path: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -4546,6 +5906,7 @@ export type Database = {
           state_province: string;
           zone_uuid: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -4587,46 +5948,190 @@ export type Database = {
         Args: { a_id: string; b_id: string };
         Returns: boolean;
       };
+      ar_event_amount_due: {
+        Args: { p_event: string; p_today: string };
+        Returns: number;
+      };
+      ar_event_balances: {
+        Args: { p_event: string; p_today: string };
+        Returns: {
+          amount_due_cents: number;
+          received_cents: number;
+          remaining_cents: number;
+          total_cents: number;
+        }[];
+      };
+      ar_event_total_cents: { Args: { p_event: string }; Returns: number };
+      ar_is_canadian_province: { Args: { p_value: string }; Returns: boolean };
+      ar_office_currency: { Args: { p_office: string }; Returns: string };
+      ar_sync_all_event_tasks: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          completed: number;
+          created: number;
+        }[];
+      };
+      ar_sync_event_tasks: {
+        Args: { p_event: string; p_today: string };
+        Returns: string;
+      };
+      backfill_first_installment_on_signing: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       bleacher_change_reason_label: { Args: { code: string }; Returns: string };
       build_work_tracker_history: {
-        Args: { tracker: Database["public"]["Tables"]["WorkTrackers"]["Row"] };
+        Args: {
+          tracker: Omit<
+            Database["public"]["Tables"]["WorkTrackers"]["Row"],
+            Database["public"]["Tables"]["WorkTrackers"]["ComputedFields"]
+          >;
+        };
         Returns: Json;
       };
       damage_reports_recompute_photos_uploaded: {
         Args: { p_ids: string[] };
         Returns: undefined;
       };
-      delete_past_alerts: { Args: never; Returns: number };
+      delete_past_alerts: { Args: Record<PropertyKey, never>; Returns: number };
       drivers_backfill_document: {
         Args: { p_doc_type: string; p_driver_id: string; p_photo_path: string };
         Returns: undefined;
       };
+      event_has_been_booked: { Args: { p_event: string }; Returns: boolean };
+      fill_on_signing_installment: {
+        Args: { p_event: string };
+        Returns: undefined;
+      };
+      first_booked_day: { Args: { p_event: string }; Returns: string };
       format_history_address: {
         Args: { address_uuid: string };
         Returns: string;
       };
-      generate_invoice_number: { Args: never; Returns: number };
-      get_current_account_manager_id: { Args: never; Returns: string };
-      get_current_driver_id: { Args: never; Returns: string };
-      get_current_user_uuid: { Args: never; Returns: string };
-      get_user_roles: { Args: never; Returns: string[] };
+      get_current_account_manager_id: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      get_current_driver_id: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      get_current_user_email: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      get_current_user_uuid: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      get_user_roles: { Args: Record<PropertyKey, never>; Returns: string[] };
       get_week_end: { Args: { input_date: string }; Returns: string };
       get_week_start: { Args: { input_date: string }; Returns: string };
-      is_current_user_account_manager: { Args: never; Returns: boolean };
-      is_current_user_active: { Args: never; Returns: boolean };
-      is_current_user_admin: { Args: never; Returns: boolean };
+      is_current_user_account_manager: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      is_current_user_active: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      is_current_user_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       is_subscribed_to_event: {
         Args: { p_event_uuid: string };
         Returns: boolean;
       };
       is_work_tracker_finished: {
-        Args: { tracker: Database["public"]["Tables"]["WorkTrackers"]["Row"] };
+        Args: {
+          tracker: Omit<
+            Database["public"]["Tables"]["WorkTrackers"]["Row"],
+            Database["public"]["Tables"]["WorkTrackers"]["ComputedFields"]
+          >;
+        };
         Returns: boolean;
       };
       normalize_street_words: { Args: { s: string }; Returns: string[] };
       payment_schedule_total_cents: {
         Args: { p_event_id: string };
         Returns: number;
+      };
+      perf_breakdown: {
+        Args: {
+          p_env: string;
+          p_metric: string;
+          p_since: string;
+          p_version: string;
+        };
+        Returns: {
+          calls: number;
+          dimension: string;
+          errors: number;
+          max_ms: number;
+          n: number;
+          p50: number;
+          p95: number;
+          p99: number;
+          slow_calls: number;
+          value: string;
+        }[];
+      };
+      perf_errors: {
+        Args: { p_env: string; p_since: string; p_version: string };
+        Returns: {
+          count: number;
+          first_seen: string;
+          kind: string;
+          last_seen: string;
+          max_ms: number;
+          median_ms: number;
+          name: string;
+        }[];
+      };
+      perf_health: {
+        Args: { p_env: string; p_since: string; p_version: string };
+        Returns: {
+          dropped: number;
+          events: number;
+          loads: number;
+          newest: string;
+          oldest: string;
+          size_bytes: number;
+          table_rows: number;
+        }[];
+      };
+      perf_percentiles: {
+        Args: { p_env: string; p_since: string; p_version: string };
+        Returns: {
+          errors: number;
+          max_ms: number;
+          n: number;
+          name: string;
+          p50: number;
+          p75: number;
+          p90: number;
+          p95: number;
+          p99: number;
+        }[];
+      };
+      perf_sqlite: {
+        Args: { p_env: string; p_since: string; p_version: string };
+        Returns: {
+          calls: number;
+          kind: string;
+          name: string;
+          p: number;
+          slow_calls: number;
+          value: number;
+        }[];
+      };
+      perf_versions: {
+        Args: { p_env: string; p_since: string };
+        Returns: {
+          app_version: string;
+          events: number;
+        }[];
       };
       recompute_driver_scorecard_bucket: {
         Args: { p_driver: string; p_year: number };
@@ -4685,6 +6190,7 @@ export type Database = {
       contract_signature_status: "active" | "invalidated";
       currency: "USD" | "CAD";
       damage_severity: "none" | "minor" | "major";
+      email_message_status: "draft" | "sending" | "success" | "error";
       email_send_status: "sent" | "failed";
       event_lost_reason:
         | "out_of_service_area"
@@ -4692,12 +6198,20 @@ export type Database = {
         | "size_does_not_work"
         | "price_too_high"
         | "other";
-      event_status: "quoted" | "booked" | "lost" | "draft";
+      event_status: "quoted" | "booked" | "lost" | "draft" | "unsigned_changes";
+      maintenance_severity: "minor" | "major" | "routine";
       pay_currency_type: "CAD" | "USD";
       pay_per_unit_type: "KM" | "MI" | "HR";
       payment_installment_status: "unpaid" | "paid";
       preferred_language: "english" | "french";
       question_type: "text" | "checkbox" | "photo";
+      repair_status:
+        | "inbound"
+        | "triaged"
+        | "waiting_repair"
+        | "in_repair"
+        | "confirm_repair"
+        | "completed";
       roadmap_attachment_parent_type: "task" | "feature";
       roadmap_feature_status:
         | "draft"
@@ -4714,6 +6228,13 @@ export type Database = {
         | "in_staging"
         | "paused";
       task_type: "feature" | "bug";
+      vendor_status:
+        | "verified"
+        | "caution"
+        | "under_review"
+        | "prospect"
+        | "do_not_use";
+      vendor_type: "driver" | "repairs";
       work_tracker_line_item_type:
         | "hauling"
         | "deadhead"
@@ -4882,6 +6403,7 @@ export const Constants = {
       contract_signature_status: ["active", "invalidated"],
       currency: ["USD", "CAD"],
       damage_severity: ["none", "minor", "major"],
+      email_message_status: ["draft", "sending", "success", "error"],
       email_send_status: ["sent", "failed"],
       event_lost_reason: [
         "out_of_service_area",
@@ -4890,12 +6412,21 @@ export const Constants = {
         "price_too_high",
         "other",
       ],
-      event_status: ["quoted", "booked", "lost", "draft"],
+      event_status: ["quoted", "booked", "lost", "draft", "unsigned_changes"],
+      maintenance_severity: ["minor", "major", "routine"],
       pay_currency_type: ["CAD", "USD"],
       pay_per_unit_type: ["KM", "MI", "HR"],
       payment_installment_status: ["unpaid", "paid"],
       preferred_language: ["english", "french"],
       question_type: ["text", "checkbox", "photo"],
+      repair_status: [
+        "inbound",
+        "triaged",
+        "waiting_repair",
+        "in_repair",
+        "confirm_repair",
+        "completed",
+      ],
       roadmap_attachment_parent_type: ["task", "feature"],
       roadmap_feature_status: [
         "draft",
@@ -4914,6 +6445,14 @@ export const Constants = {
         "paused",
       ],
       task_type: ["feature", "bug"],
+      vendor_status: [
+        "verified",
+        "caution",
+        "under_review",
+        "prospect",
+        "do_not_use",
+      ],
+      vendor_type: ["driver", "repairs"],
       work_tracker_line_item_type: [
         "hauling",
         "deadhead",
