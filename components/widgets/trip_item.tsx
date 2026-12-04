@@ -45,6 +45,7 @@ import {
 } from "react-native";
 import BillOfLading, { BOLButton } from "./billOfLading";
 import { PayAmount } from "./payBreakdown";
+import TripTitleRow from "./trip/TripTitleRow";
 
 function getStatusBadge(status: WorkTracker["status"], theme: ThemeColors) {
   switch (status) {
@@ -278,20 +279,24 @@ function TripItem({
       <View style={styles.topHeaderRow}>
         <View style={styles.topHeader}>
           {/* Title row: bleacher number + damage badge + tappable pay */}
-          <View style={styles.titleRow}>
-            <Text style={[styles.mainTitle, { color: theme.textPrimary }]}>
-              {effectiveBleacherUuid &&
-                bleacher &&
-                `Bleacher #${bleacher.bleacher_number} `}
-              {damageReports.length > 0 && (
+          <TripTitleRow
+            title={
+              effectiveBleacherUuid && bleacher
+                ? `Bleacher #${bleacher.bleacher_number}`
+                : null
+            }
+            damageBadge={
+              damageReports.length > 0 ? (
                 <BleacherDamageBadge
                   damageReport={damageReports[0]}
                   bleacherNumber={bleacher?.bleacher_number}
                 />
-              )}
-            </Text>
-            <PayAmount workTrackerId={workTracker.id} payCents={pay_cents} />
-          </View>
+              ) : null
+            }
+            pay={
+              <PayAmount workTrackerId={workTracker.id} payCents={pay_cents} />
+            }
+          />
           {swapped && assignedBleacher ? (
             <Text style={[styles.swapNote, { color: theme.warning }]}>
               {`Assigned #${assignedBleacher.bleacher_number}`}
@@ -684,15 +689,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   topHeader: { flex: 1 },
-  // ── new: title row holds bleacher text + damage badge side-by-side ──
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flexWrap: "wrap",
-    marginBottom: 4,
-  },
-  mainTitle: { ...typeScale.title2, fontWeight: "700" },
   kindBadgeRow: { marginTop: 6 },
   dateText: { ...typeScale.subhead, fontWeight: "400" },
   notesBox: { borderRadius: 8, padding: 12, marginBottom: 12 },

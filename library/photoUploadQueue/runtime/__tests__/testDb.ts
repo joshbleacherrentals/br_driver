@@ -67,6 +67,7 @@ export async function createSchema(db: Kysely<PowerSyncDB>): Promise<void> {
     .createTable("Drivers")
     .addColumn("id", "text", (col) => col.primaryKey())
     .addColumn("user_uuid", "text")
+    .addColumn("vendor_uuid", "text")
     .execute();
 
   await db.schema

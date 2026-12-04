@@ -1,6 +1,8 @@
 import Badge from "@/components/ui/Badge";
 import HistoryTripCard from "./components/HistoryTripCard";
 import { parseHistoryJson } from "./utils/parseHistoryJson";
+import { tripPayLabel, weekSummaryText } from "./utils/historyPayText";
+import { useDriverSeesPay } from "@/hooks/db/useDriverSeesPay";
 import { useWorkTrackerTypes } from "@/hooks/db/useWorkTrackerTypes";
 import { resolveWorkTrackerKind } from "@/utils/workTrackerKind";
 import { ThemeColors, typeScale } from "@/constants/theme";
@@ -26,8 +28,6 @@ import {
 } from "react-native";
 
 // ── Utility helpers ───────────────────────────────────────────────────────────
-const formatPay = (cents: number) => `$${(cents / 100).toFixed(2)}`;
-
 function formatDate(dateISO?: string | null) {
   if (!dateISO) return "Date not set";
   try {
@@ -57,6 +57,7 @@ function weekHeaderColor(
 export default function TripHistoryScreen() {
   const { theme, scheme } = useTheme();
   const { types: workTrackerTypes } = useWorkTrackerTypes();
+  const seesPay = useDriverSeesPay();
   const router = useRouter();
 
   const { workTrackers, isLoading } = useWorkTrackers();
@@ -220,11 +221,11 @@ export default function TripHistoryScreen() {
                     <Text
                       style={[styles.weekSubText, { color: headerSubText }]}
                     >
-                      {group.trips.length}{" "}
-                      {group.trips.length === 1 ? "trip" : "trips"}
-                      {group.totalPay > 0
-                        ? `  ·  ${formatPay(group.totalPay)}`
-                        : ""}
+                      {weekSummaryText(
+                        group.trips.length,
+                        group.totalPay,
+                        seesPay,
+                      )}
                     </Text>
                   </View>
                   {group.isCurrent && (
@@ -265,13 +266,7 @@ export default function TripHistoryScreen() {
                             : null
                         }
                         {...addressesFor(trip)}
-                        payLabel={
-                          // Handed-back work shows no figure: it pays nothing,
-                          // and the week's total does not count it either.
-                          trip.status === "completed" && trip.pay_cents
-                            ? formatPay(trip.pay_cents)
-                            : null
-                        }
+                        payLabel={tripPayLabel(trip, seesPay)}
                         dateLabel={formatDate(trip.date)}
                         isLast={index === group.trips.length - 1}
                         theme={theme}
