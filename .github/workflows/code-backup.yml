@@ -1,0 +1,77 @@
+name: Code Backup
+
+# Every push to main uploads the whole git repository (all branches and tags) as a single
+# `git bundle` to the "DB Backups" Google Shared Drive, named <UTC stamp>_br_driver_code.bundle.
+# So the code survives even if the GitHub account is taken over or deleted.
+#
+# Restore:  git clone <file>.bundle br_driver
+#
+# Security:
+#   * No `npm ci`: the upload script uses Node built-ins only, so no third-party package ever
+#     runs while the service account key is loaded.
+#   * The key is given only to the upload step.
+#   * Not encrypted, by decision (Dec 2026): a forgotten key would make every backup unreadable.
+#     The files rely on who can open the Shared Drive, so keep its members to the owners.
+#   * The service account is a Contributor on the Shared Drive: it can add backups, not delete
+#     them. Old backups are removed by hand.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-backup
+  cancel-in-progress: false
+
+env:
+  BACKUP_DRIVE_ID: 0AEKVo9106Ae4Uk9PVA
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # every commit, for the bundle
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # runs the .ts scripts directly (type stripping)
+
+      - name: Bundle the repository
+        run: |
+          set -euo pipefail
+          # checkout only creates the branch that was pushed; make every remote branch a local
+          # one so `--all` really holds all of them.
+          for ref in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin); do
+            [ "$ref" = "HEAD" ] && continue
+            git show-ref --verify --quiet "refs/heads/$ref" || git branch --quiet "$ref" "origin/$ref"
+          done
+          STAMP=$(date -u +%Y-%m-%d_%H%M)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          mkdir -p out
+          git bundle create "out/${STAMP}_br_driver_code.bundle" --all
+          git bundle verify "out/${STAMP}_br_driver_code.bundle"
+
+      - name: Upload to Google Drive
+        env:
+          GOOGLE_BACKUP_SA_KEY: ${{ secrets.GOOGLE_BACKUP_SA_KEY }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/codeBackup/uploadToDrive.cli.ts out/*
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Code backup ${STAMP:-}"
+            echo '```'
+            ls -lh out 2>/dev/null || echo "no files"
+            git bundle list-heads out/*.bundle 2>/dev/null | wc -l | xargs echo "refs:" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
